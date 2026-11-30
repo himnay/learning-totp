@@ -17,7 +17,7 @@
     <description>Two REST APIs (generate / validate) built on the totp-spring-boot-starter auto-configuration for dev.samstevens.totp</description>
 
     <properties>
-        <java.version>25</java.version>
+        <java.version>27</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
     </properties>
 

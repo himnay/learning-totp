@@ -323,7 +323,7 @@ here.
 <a id="8-sequence-diagrams"></a>
 ## 8. 🔹 <a name="h-08-sequence-diagrams"><img src="images/icons/heading/README/08-sequence-diagrams.svg" height="36" align="middle" alt="Sequence diagrams"></a>
 
-### Registration — generate and persist a secret
+### <span style="color:hsl(20,80%,58%)">Registration — generate and persist a secret</span>
 
 ```mermaid
 sequenceDiagram
@@ -345,7 +345,7 @@ sequenceDiagram
     API-->>User: 200 OK (JSON)
 ```
 
-### `/generate-qr` — render the enrollment QR code for an already-registered app
+### <span style="color:hsl(80,80%,50%)">`/generate-qr` — render the enrollment QR code for an already-registered app</span>
 
 ```mermaid
 sequenceDiagram
@@ -370,7 +370,7 @@ sequenceDiagram
     Note over App: computes codes offline from here on
 ```
 
-### `/generate-code` — read the current numeric code for an already-registered app
+### <span style="color:hsl(300,70%,60%)">`/generate-code` — read the current numeric code for an already-registered app</span>
 
 ```mermaid
 sequenceDiagram
@@ -392,7 +392,7 @@ sequenceDiagram
     API-->>User: 200 OK (JSON)
 ```
 
-### `/validate-code` and `/validate-qr` — server looks the secret up itself
+### <span style="color:hsl(165,80%,45%)">`/validate-code` and `/validate-qr` — server looks the secret up itself</span>
 
 ```mermaid
 sequenceDiagram
@@ -427,7 +427,7 @@ sequenceDiagram
     end
 ```
 
-### Recovery codes — issue a batch, then redeem one
+### <span style="color:hsl(45,80%,50%)">Recovery codes — issue a batch, then redeem one</span>
 
 ```mermaid
 sequenceDiagram
@@ -480,7 +480,7 @@ below, generated from the springdoc [`@Operation`][Operation]/[`@Schema`][Schema
 [`TotpController`](src/main/java/com/org/learning/totp/controller/TotpController.java) and the
 DTOs.
 
-### `POST /api/v1/totp/register` — create/rotate an app's secret
+### <span style="color:hsl(20,80%,58%)">`POST /api/v1/totp/register` — create/rotate an app's secret</span>
 
 ```bash
 curl -s -X POST http://localhost:8096/api/v1/totp/register \
@@ -500,7 +500,7 @@ curl -s -X POST http://localhost:8096/api/v1/totp/register \
 `issuer` is optional (defaults to `learning-totp`). The secret is persisted against `appId` —
 calling this again for the same app id **rotates** it. `400` (`ApiError`) if `appId` is blank.
 
-### `POST /api/v1/totp/generate-qr` — enrollment QR code for an already-registered app
+### <span style="color:hsl(80,80%,50%)">`POST /api/v1/totp/generate-qr` — enrollment QR code for an already-registered app</span>
 
 ```bash
 curl -s -X POST http://localhost:8096/api/v1/totp/generate-qr \
@@ -520,7 +520,7 @@ curl -s -X POST http://localhost:8096/api/v1/totp/generate-qr \
 `qrCodeDataUri` can be dropped straight into an `<img src="...">` tag. `404` (`ApiError`) if
 `/register` was never called for `appId`.
 
-### `POST /api/v1/totp/generate-code` — the current numeric code for an already-registered app
+### <span style="color:hsl(300,70%,60%)">`POST /api/v1/totp/generate-code` — the current numeric code for an already-registered app</span>
 
 ```bash
 curl -s -X POST http://localhost:8096/api/v1/totp/generate-code \
@@ -537,7 +537,7 @@ the same value an enrolled authenticator app would be showing right now. `validF
 down from 30 to 1 as the 30-second window (`totp.time.period`) elapses, then a new code takes over.
 `404` (`ApiError`) if `/register` was never called for `appId`.
 
-### `POST /api/v1/totp/validate-qr` — check a code from an app enrolled via `/generate-qr`
+### <span style="color:hsl(165,80%,45%)">`POST /api/v1/totp/validate-qr` — check a code from an app enrolled via `/generate-qr`</span>
 
 ```bash
 curl -s -X POST http://localhost:8096/api/v1/totp/validate-qr \
@@ -549,7 +549,7 @@ curl -s -X POST http://localhost:8096/api/v1/totp/validate-qr \
 { "valid": true }
 ```
 
-### `POST /api/v1/totp/validate-code` — check a code against the saved secret for an app
+### <span style="color:hsl(45,80%,50%)">`POST /api/v1/totp/validate-code` — check a code against the saved secret for an app</span>
 
 ```bash
 curl -s -X POST http://localhost:8096/api/v1/totp/validate-code \
@@ -566,7 +566,7 @@ validation doesn't depend on how the app was enrolled. A wrong code is `200 { "v
 not an error. `404` (`ApiError`) if `/register` was never called for `appId`. `400` if
 `appId`/`code` is blank or `code` isn't numeric.
 
-### `POST /api/v1/totp/recovery-codes/generate` — issue one-time backup codes
+### <span style="color:hsl(260,60%,65%)">`POST /api/v1/totp/recovery-codes/generate` — issue one-time backup codes</span>
 
 ```bash
 curl -s -X POST http://localhost:8096/api/v1/totp/recovery-codes/generate \
@@ -585,7 +585,7 @@ curl -s -X POST http://localhost:8096/api/v1/totp/recovery-codes/generate \
 `404` (`ApiError`) otherwise. Calling this again **replaces** the previous batch — codes are
 returned once and never retrievable again.
 
-### `POST /api/v1/totp/recovery-codes/validate` — redeem a recovery code
+### <span style="color:hsl(120,60%,45%)">`POST /api/v1/totp/recovery-codes/validate` — redeem a recovery code</span>
 
 ```bash
 curl -s -X POST http://localhost:8096/api/v1/totp/recovery-codes/validate \

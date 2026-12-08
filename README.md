@@ -730,7 +730,7 @@ src/test/java/com/org/learning/totp/
   controller/TotpControllerTest.java   full-context test — no mocks, real starter beans + real Postgres
   repository/TotpSeedRepositoryTest.java
 
-docker-compose.yml                     Postgres 19beta3 on localhost:5433
+docker-compose.yml                     Postgres 19 on localhost:5433
 ```
 
 ---
@@ -757,15 +757,15 @@ maps every exception escaping `TotpController` to a shared `ApiError` JSON shape
 ## 14. 🚀 <a name="h-14-running"><img src="images/icons/heading/README/14-running.svg" height="36" align="middle" alt="Running"></a>
 
 ```bash
-# 1. Start Postgres (postgres:19beta3 on localhost:5433)
+# 1. Start Postgres (postgres:19 on localhost:5433)
 docker compose up -d
 
 # 2. Run the application — Flyway migrates totp_seed / totp_recovery_code automatically
 mvn spring-boot:run
 ```
 
-PostgreSQL 19 betas don't share an on-disk format: a data volume created by a different beta
-won't start on this one until you recreate it (`docker compose down -v`) or dump and restore it.
+A data volume created by a PostgreSQL 19 beta won't start on 19 GA, because the betas and the
+release don't share an on-disk format. Recreate it (`docker compose down -v`) or dump and restore it.
 
 Swagger UI: `http://localhost:8096/swagger-ui.html`
 

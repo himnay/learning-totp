@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:19beta3  # PostgreSQL 19 is still in beta (as of Sep 2026); use 18 for anything stable
+    image: postgres:19
     container_name: learning-totp-postgres
     ports:
       - "5433:5432"

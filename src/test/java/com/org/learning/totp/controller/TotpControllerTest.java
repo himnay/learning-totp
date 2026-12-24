@@ -194,6 +194,25 @@ class TotpControllerTest {
     }
 
     @Test
+    void registerWithAnAppIdLongerThanTheColumnReturns400() throws Exception {
+        mockMvc.perform(post("/api/v1/totp/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"appId\":\"" + "a".repeat(101) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("appId: appId must be at most 100 characters"));
+    }
+
+    @Test
+    void anUnexpectedErrorDoesNotShowInternalsToTheClient() throws Exception {
+        // PostgreSQL text cannot hold a NUL character, so this gets past validation and fails in the INSERT.
+        mockMvc.perform(post("/api/v1/totp/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"appId\":\"nul-\\u0000\"}"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("Unexpected error"));
+    }
+
+    @Test
     void recoveryCodesCanBeGeneratedAndEachRedeemedExactlyOnce() throws Exception {
         mockMvc.perform(post("/api/v1/totp/register")
                         .contentType(MediaType.APPLICATION_JSON)

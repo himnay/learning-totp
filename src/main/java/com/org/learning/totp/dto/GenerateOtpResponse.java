@@ -7,5 +7,5 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record GenerateOtpResponse(
     @Schema(example = "alice-iphone-15-authenticator-v2") String appId,
     @Schema(description = "The code for the current time step", example = "482913") String code,
-    @Schema(description = "Seconds left before this code expires and a new one takes over", example = "42")
+    @Schema(description = "Seconds left before this code expires and a new one takes over", example = "12")
         int validForSeconds) {}

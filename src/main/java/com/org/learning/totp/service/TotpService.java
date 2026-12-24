@@ -16,11 +16,11 @@ import dev.samstevens.totp.qr.QrData;
 import dev.samstevens.totp.qr.QrDataFactory;
 import dev.samstevens.totp.qr.QrGenerator;
 import dev.samstevens.totp.secret.SecretGenerator;
+import dev.samstevens.totp.spring.autoconfigure.TotpProperties;
 import dev.samstevens.totp.time.TimeProvider;
 import dev.samstevens.totp.util.Utils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -46,13 +46,8 @@ public class TotpService {
     private final CodeGenerator codeGenerator;
     private final CodeVerifier codeVerifier;
     private final TimeProvider timeProvider;
+    private final TotpProperties totpProperties;
     private final TotpSeedRepository seedRepository;
-
-    @Value("${totp.time.period}")
-    private int timePeriod;
-
-    @Value("${totp.time.discrepancy:1}")
-    private int discrepancy;
 
     /** Generates a fresh secret and persists it against {@code appId} (re-registering rotates the secret). */
     public RegisterDeviceResponse register(String appId, String issuer) {
@@ -82,6 +77,7 @@ public class TotpService {
         TotpSeed seed = requireSeed(appId);
 
         long now = timeProvider.getTime();
+        int timePeriod = totpProperties.getTime().getPeriod();
         try {
             String code = codeGenerator.generate(seed.secret(), now / timePeriod);
             int validForSeconds = timePeriod - (int) (now % timePeriod);
@@ -111,7 +107,8 @@ public class TotpService {
 
     /** The time step within the accepted window whose code equals {@code code}. */
     private long matchingTimeStep(String secret, String code) {
-        long current = Math.floorDiv(timeProvider.getTime(), timePeriod);
+        long current = timeProvider.getTime() / totpProperties.getTime().getPeriod();
+        int discrepancy = totpProperties.getTime().getDiscrepancy();
         for (long step = current - discrepancy; step <= current + discrepancy; step++) {
             try {
                 if (MessageDigest.isEqual(codeGenerator.generate(secret, step).getBytes(StandardCharsets.US_ASCII),

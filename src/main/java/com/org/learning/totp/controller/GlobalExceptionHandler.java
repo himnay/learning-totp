@@ -68,11 +68,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(error(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage()));
     }
 
+    /** The cause goes to the log only: its message can hold SQL and other internals. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex) {
         log.error("LEARNING_TOTP | unhandled error | {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(error(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage()));
+                .body(error(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error"));
     }
 
     private static ApiError error(HttpStatus status, String message) {

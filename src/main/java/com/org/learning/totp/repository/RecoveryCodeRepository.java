@@ -4,6 +4,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Plain {@link JdbcTemplate} persistence for {@code totp_recovery_code}. Codes are stored as-is
@@ -15,8 +16,14 @@ public class RecoveryCodeRepository {
 
     private final JdbcTemplate jdbc;
 
-    /** Deletes any codes already issued for this app, then inserts a fresh batch. */
+    /**
+     * Swaps the codes issued for this app for a fresh batch, all or nothing. Locking the app's seed
+     * row makes concurrent calls for one app take turns: otherwise neither would see (and delete)
+     * the rows the other is inserting, and both batches would stay valid.
+     */
+    @Transactional
     public void replaceAll(String appId, List<String> codes) {
+        jdbc.queryForList("SELECT id FROM totp_seed WHERE app_id = ? FOR UPDATE", appId);
         jdbc.update("DELETE FROM totp_recovery_code WHERE app_id = ?", appId);
 
         List<Object[]> batchArgs = codes.stream().map(code -> new Object[] {appId, code}).toList();

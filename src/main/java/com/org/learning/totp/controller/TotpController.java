@@ -40,7 +40,8 @@ public class TotpController {
                     "Creates a fresh Base32 secret via the auto-configured SecretGenerator and persists it "
                             + "against appId — an MFA app install, since one device can host several. Calling "
                             + "this again for the same appId rotates the secret. Required before /generate-qr, "
-                            + "/generate, /validate-qr, /validate or /recovery-codes/generate will work for it.")
+                            + "/generate-code, /validate-qr, /validate-code or /recovery-codes/generate will work "
+                            + "for it.")
     public RegisterDeviceResponse register(@Valid @RequestBody RegisterDeviceRequest request) {
         return totpService.register(request.appId(), request.issuer());
     }

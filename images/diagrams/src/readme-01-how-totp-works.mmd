@@ -1,4 +1,4 @@
-flowchart LR
-    S["Shared secret"] --> H
-    T["Unix time"] --> C["Counter =<br/>time / 30, rounded down"] --> H["HMAC-SHA1<br/>20 bytes"]
-    H --> X["Pick 4 of the bytes"] --> M["Keep the last<br/>6 digits"] --> O["Code, e.g. 482913"]
+flowchart TD
+    S["Shared secret"] -->|"1"| H
+    T["Unix time"] -->|"2"| C["Counter =<br/>time / 30, rounded down"] -->|"3"| H["HMAC-SHA1<br/>20 bytes"]
+    H -->|"4"| X["Pick 4 of the bytes"] -->|"5"| M["Keep the last<br/>6 digits"] -->|"6"| O["Code, e.g. 482913"]

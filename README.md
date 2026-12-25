@@ -43,7 +43,7 @@ between phone and server.
 **The idea:** both sides know the same secret and the same time. Each computes a short code from the two.
 If the codes match, the phone must hold the secret.
 
-<img src="images/diagrams/readme-01-how-totp-works.jpg" width="1000" alt="How TOTP works">
+<img src="images/diagrams/readme-01-how-totp-works.jpg" width="478" alt="How TOTP works">
 
 1. **The secret** is random, and written in Base32 so that a person can type it if scanning fails. Phone
    and server each keep a copy.
@@ -77,7 +77,7 @@ There are seven endpoints, all `POST` under `/api/v1/totp`:
 Every request names an `appId`. It stands for one installed authenticator app, not for a phone, because
 one phone can hold several, each with its own secret.
 
-<img src="images/diagrams/readme-02-what-this-project-does.jpg" width="988" alt="What this project does">
+<img src="images/diagrams/readme-02-what-this-project-does.jpg" width="1000" alt="What this project does">
 
 The services receive the library's objects by constructor injection and never create one themselves.
 [Section 6](#6-using-the-starter-on-a-modern-spring-boot) shows where those beans come from. The two

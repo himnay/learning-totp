@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor User
+    participant Phone as Authenticator app
+    participant S as TotpService
+    participant DB as totp_seed
+    User->>S: POST /register {appId}
+    S->>S: create a random secret
+    S->>DB: insert, or replace the old secret
+    S-->>User: secret and otpauth:// URI
+    User->>S: POST /generate-qr {appId}
+    S->>DB: read the secret
+    S-->>User: the same URI as a QR code
+    User->>Phone: scan the QR code
+    Note over Phone: from now on it computes codes offline

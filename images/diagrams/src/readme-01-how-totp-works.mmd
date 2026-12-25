@@ -1,0 +1,4 @@
+flowchart LR
+    S["Shared secret"] --> H
+    T["Unix time"] --> C["Counter =<br/>time / 30, rounded down"] --> H["HMAC-SHA1<br/>20 bytes"]
+    H --> X["Pick 4 of the bytes"] --> M["Keep the last<br/>6 digits"] --> O["Code, e.g. 482913"]

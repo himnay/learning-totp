@@ -43,12 +43,7 @@ between phone and server.
 **The idea:** both sides know the same secret and the same time. Each computes a short code from the two.
 If the codes match, the phone must hold the secret.
 
-```mermaid
-flowchart LR
-    S["Shared secret"] --> H
-    T["Unix time"] --> C["Counter =<br/>time / 30, rounded down"] --> H["HMAC-SHA1<br/>20 bytes"]
-    H --> X["Pick 4 of the bytes"] --> M["Keep the last<br/>6 digits"] --> O["Code, e.g. 482913"]
-```
+<img src="images/diagrams/readme-01-how-totp-works.jpg" width="1000" alt="How TOTP works">
 
 1. **The secret** is random, and written in Base32 so that a person can type it if scanning fails. Phone
    and server each keep a copy.
@@ -82,18 +77,7 @@ There are seven endpoints, all `POST` under `/api/v1/totp`:
 Every request names an `appId`. It stands for one installed authenticator app, not for a phone, because
 one phone can hold several, each with its own secret.
 
-```mermaid
-flowchart LR
-    C[TotpController] --> TS[TotpService]
-    C --> RS[RecoveryCodeService]
-    TS --> L["Beans from the TOTP starter:<br/>generate secrets, QR codes and codes"]
-    RS --> L
-    TS --> SR[TotpSeedRepository]
-    RS --> SR
-    RS --> RR[RecoveryCodeRepository]
-    SR --> DB[("Postgres")]
-    RR --> DB
-```
+<img src="images/diagrams/readme-02-what-this-project-does.jpg" width="988" alt="What this project does">
 
 The services receive the library's objects by constructor injection and never create one themselves.
 [Section 6](#6-using-the-starter-on-a-modern-spring-boot) shows where those beans come from. The two
@@ -106,22 +90,7 @@ repositories are plain SQL through Spring's `JdbcTemplate`.
 
 Enrolling means getting one secret into two places: the server's database and the phone.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant Phone as Authenticator app
-    participant S as TotpService
-    participant DB as totp_seed
-    User->>S: POST /register {appId}
-    S->>S: create a random secret
-    S->>DB: insert, or replace the old secret
-    S-->>User: secret and otpauth:// URI
-    User->>S: POST /generate-qr {appId}
-    S->>DB: read the secret
-    S-->>User: the same URI as a QR code
-    User->>Phone: scan the QR code
-    Note over Phone: from now on it computes codes offline
-```
+<img src="images/diagrams/readme-03-enrolling-an-app.jpg" width="1000" alt="Enrolling an app">
 
 The QR code is only a picture of a URI that carries the secret and the settings:
 
@@ -149,27 +118,7 @@ Authenticator ignores `period` and always counts 30-second steps, so the server 
 The request holds only `appId` and `code`. The server looks up the secret itself, so the caller never
 sends it.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant S as TotpService
-    participant V as CodeVerifier
-    participant DB as totp_seed
-    User->>S: POST /validate-code {appId, code}
-    S->>DB: read the secret
-    alt app was never registered
-        S-->>User: 404
-    else secret found
-        S->>V: isValidCode(secret, code)
-        alt wrong code
-            S-->>User: valid: false
-        else right code
-            S->>DB: record its time step, if newer than the last one
-            DB-->>S: 1 row = first use, 0 rows = used before
-            S-->>User: valid: true, or false if used before
-        end
-    end
-```
+<img src="images/diagrams/readme-04-checking-a-code.jpg" width="1000" alt="Checking a code">
 
 A correct verifier needs more than a comparison, and three details matter here.
 
@@ -205,25 +154,7 @@ If the phone is lost, the secret on it is lost too. Recovery codes are the way b
 codes, issued while everything still works, that the user keeps somewhere safe. A code looks like
 `tf8i-exmo-3lcb-slkm`: 16 characters from 36 possible ones, about 82 bits, far too many to guess.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant S as RecoveryCodeService
-    participant DB as Postgres
-    User->>S: POST /recovery-codes/generate {appId, count}
-    S->>DB: is the app registered?
-    alt no
-        S-->>User: 404
-    else yes
-        S->>DB: replace the old batch with the new one
-        S-->>User: the codes, shown only this once
-    end
-    Note over User: later, without the phone
-    User->>S: POST /recovery-codes/validate {appId, code}
-    S->>DB: mark the code as used, if it exists and is unused
-    DB-->>S: 1 row or 0 rows
-    S-->>User: valid: true or false
-```
+<img src="images/diagrams/readme-05-recovery-codes.jpg" width="1000" alt="Recovery codes">
 
 - **A new batch replaces the old one completely.** Deleting and inserting happen in one transaction, so
   an error in between leaves the old codes working instead of none. The transaction first locks the app's

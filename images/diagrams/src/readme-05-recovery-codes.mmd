@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor User
+    participant S as RecoveryCodeService
+    participant DB as Postgres
+    User->>S: POST /recovery-codes/generate {appId, count}
+    S->>DB: is the app registered?
+    alt no
+        S-->>User: 404
+    else yes
+        S->>DB: replace the old batch with the new one
+        S-->>User: the codes, shown only this once
+    end
+    Note over User: later, without the phone
+    User->>S: POST /recovery-codes/validate {appId, code}
+    S->>DB: mark the code as used, if it exists and is unused
+    DB-->>S: 1 row or 0 rows
+    S-->>User: valid: true or false

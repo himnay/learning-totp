@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor User
+    participant S as TotpService
+    participant V as CodeVerifier
+    participant DB as totp_seed
+    User->>S: POST /validate-code {appId, code}
+    S->>DB: read the secret
+    alt app was never registered
+        S-->>User: 404
+    else secret found
+        S->>V: isValidCode(secret, code)
+        alt wrong code
+            S-->>User: valid: false
+        else right code
+            S->>DB: record its time step, if newer than the last one
+            DB-->>S: 1 row = first use, 0 rows = used before
+            S-->>User: valid: true, or false if used before
+        end
+    end

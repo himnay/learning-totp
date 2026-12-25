@@ -1,0 +1,10 @@
+flowchart LR
+    C[TotpController] --> TS[TotpService]
+    C --> RS[RecoveryCodeService]
+    TS --> L["Beans from the TOTP starter:<br/>generate secrets, QR codes and codes"]
+    RS --> L
+    TS --> SR[TotpSeedRepository]
+    RS --> SR
+    RS --> RR[RecoveryCodeRepository]
+    SR --> DB[("Postgres")]
+    RR --> DB

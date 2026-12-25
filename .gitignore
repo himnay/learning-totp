@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# logs of the applications, and the accepted Splunk terms
+**/logs/*
+!/logs/.gitkeep
+/.env

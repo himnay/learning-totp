@@ -64,6 +64,11 @@ TOTP is HOTP with the time as its counter.
 
 There are seven endpoints, all `POST` under `/api/v1/totp`:
 
+<img src="images/tables/README/there-are-seven-endpoints-all-post-under-api-v1-to.webp" width="700" alt="Table: There are seven endpoints, all POST under /api/v1/totp (/register, /generate-qr, /generate-code, /validate-code, /validate-qr, /recovery-codes/generate, /recovery-codes/validate)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: There are seven endpoints, all POST under /api/v1/totp -->
 | Endpoint                   | What it does                                                     |
 |----------------------------|------------------------------------------------------------------|
 | `/register`                | creates a secret for an app, or replaces the one it has          |
@@ -73,6 +78,8 @@ There are seven endpoints, all `POST` under `/api/v1/totp`:
 | `/validate-qr`             | the same check under a second name                               |
 | `/recovery-codes/generate` | issues a new batch of recovery codes                             |
 | `/recovery-codes/validate` | redeems one recovery code                                        |
+
+</details>
 
 Every request names an `appId`. It stands for one installed authenticator app, not for a phone, because
 one phone can hold several, each with its own secret.
@@ -191,6 +198,11 @@ public class TotpStarterConfig {}
 [`TotpAutoConfiguration`][TotpAutoConfiguration] then creates eight beans and fills them from the
 `totp.*` settings:
 
+<img src="images/tables/README/using-the-starter-on-a-modern-spring-boot.webp" width="700" alt="Table: Using the starter on a modern Spring Boot (SecretGenerator, QrDataFactory, QrGenerator, CodeGenerator, CodeVerifier, RecoveryCodeGenerator, HashingAlgorithm, TimeProvider)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Using the starter on a modern Spring Boot -->
 | Bean                                             | What it is for                    | Setting it uses                              |
 |--------------------------------------------------|-----------------------------------|----------------------------------------------|
 | [`SecretGenerator`][SecretGenerator]             | random Base32 secrets             | `totp.secret.length`                         |
@@ -201,6 +213,8 @@ public class TotpStarterConfig {}
 | [`RecoveryCodeGenerator`][RecoveryCodeGenerator] | random recovery codes             | —                                            |
 | [`HashingAlgorithm`][HashingAlgorithm]           | SHA-1                             | —                                            |
 | [`TimeProvider`][TimeProvider]                   | the system clock                  | —                                            |
+
+</details>
 
 `TotpService` reads the period and the discrepancy from the same [`TotpProperties`][TotpProperties]
 object, so its own calculations always agree with the verifier.
@@ -226,7 +240,7 @@ inside an HMAC, because the known attacks on it find collisions and an HMAC does
 You need Java 27, Maven and Docker.
 
 ```bash
-docker compose up -d      # Postgres 19 on localhost:5433
+docker compose up -d      # Postgres 19 on localhost:5432
 mvn spring-boot:run       # creates the tables, then listens on port 8096
 ```
 
@@ -283,6 +297,11 @@ Splunk reads the folder `logs` of this repo. Start the application in the main f
 
 ### <span style="color:hsl(20,80%,58%)">Requests and responses</span>
 
+<img src="images/tables/README/requests-and-responses.webp" width="700" alt="Table: Requests and responses (/register, /generate-qr, /generate-code, /validate-code, /validate-qr, /recovery-codes/generate, /recovery-codes/validate)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Requests and responses -->
 | Endpoint                   | Request             | Response                                          | If the app isn't registered |
 |----------------------------|---------------------|---------------------------------------------------|-----------------------------|
 | `/register`                | `appId`, `issuer`?  | `appId`, `issuer`, `secret`, `otpAuthUri`         | registers it                |
@@ -291,6 +310,8 @@ Splunk reads the folder `logs` of this repo. Start the application in the main f
 | `/validate-code`, `/validate-qr` | `appId`, `code` | `valid`                                         | `404`                       |
 | `/recovery-codes/generate` | `appId`, `count`?   | `appId`, `codes`                                  | `404`                       |
 | `/recovery-codes/validate` | `appId`, `code`     | `valid`                                           | `valid: false`              |
+
+</details>
 
 Fields with `?` are optional. `issuer` is the name the authenticator shows, by default `learning-totp`.
 `count` is 1 to 20, by default 10. `appId` and `issuer` can be up to 100 characters long. `qrCodeDataUri`
@@ -302,6 +323,11 @@ A wrong code is not an error: it is `200` with `valid: false`. Real errors all h
 (`timestamp`, `status`, `error`, `message`), built in
 [`GlobalExceptionHandler`](src/main/java/com/org/learning/totp/controller/GlobalExceptionHandler.java):
 
+<img src="images/tables/README/errors.webp" width="700" alt="Table: Errors (a field is missing or too long, a TOTP code is not numeric, or count is not 1 to 20, the app isn't registered, malformed JSON, wrong method, unknown path, drawing the QR code or computing a code …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Errors -->
 | Cause                                                             | Status             |
 |-------------------------------------------------------------------|--------------------|
 | a field is missing or too long, a TOTP code is not numeric, or `count` is not 1 to 20 | `400` |
@@ -310,6 +336,8 @@ A wrong code is not an error: it is `200` with `valid: false`. Real errors all h
 | drawing the QR code or computing a code failed                    | `500`              |
 | anything unexpected                                               | `500`, with details only in the log |
 
+</details>
+
 ### <span style="color:hsl(300,70%,60%)">Tables</span>
 
 Flyway creates both tables at startup from `src/main/resources/db/migration/`. The first two scripts
@@ -317,6 +345,11 @@ called the key `device_id`, and `V3` renamed it to `app_id`.
 
 `totp_seed`, one row per registered app:
 
+<img src="images/tables/README/totp-seed-one-row-per-registered-app.webp" width="700" alt="Table: Table totp_seed: one row per registered app (id, app_id, issuer, secret, created_at, last_used_step)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Table totp_seed: one row per registered app -->
 | Column           | Type                   | Notes                                                |
 |------------------|------------------------|------------------------------------------------------|
 | `id`             | `BIGSERIAL`            | primary key                                          |
@@ -326,8 +359,15 @@ called the key `device_id`, and `V3` renamed it to `app_id`.
 | `created_at`     | `TIMESTAMPTZ`          | set again when the secret is replaced                |
 | `last_used_step` | `BIGINT`               | time step of the last accepted code, empty at first  |
 
+</details>
+
 `totp_recovery_code`, one row per issued code. The rows disappear with the app's `totp_seed` row:
 
+<img src="images/tables/README/tables.webp" width="700" alt="Table: Tables (id, app_id, code, used, used_at, created_at)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Tables -->
 | Column       | Type           | Notes                                 |
 |--------------|----------------|---------------------------------------|
 | `id`         | `BIGSERIAL`    | primary key                           |
@@ -337,11 +377,18 @@ called the key `device_id`, and `V3` renamed it to `app_id`.
 | `used_at`    | `TIMESTAMPTZ`  | when it was redeemed                  |
 | `created_at` | `TIMESTAMPTZ`  |                                       |
 
+</details>
+
 ### <span style="color:hsl(165,80%,45%)">Settings</span>
 
 The four `totp.*` values are also the library's defaults. They are written out in `application.yaml` so
 that they are easy to find.
 
+<img src="images/tables/README/settings.webp" width="700" alt="Table: Settings (totp.secret.length, totp.code.length, totp.time.period, totp.time.discrepancy, server.port)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Settings -->
 | Setting                  | Value  | Meaning                                                              |
 |--------------------------|--------|----------------------------------------------------------------------|
 | `totp.secret.length`     | `32`   | characters in a new secret                                           |
@@ -350,7 +397,9 @@ that they are easy to find.
 | `totp.time.discrepancy`  | `1`    | steps accepted before and after the current one                      |
 | `server.port`            | `8096` |                                                                      |
 
-The database is `totp` on `localhost:5433`, with user and password `totp`. The environment variables
+</details>
+
+The database is `postgres` on `localhost:5432`, with user and password `admin`. The environment variables
 `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` override that.
 
 ### <span style="color:hsl(45,80%,50%)">Versions and code layout</span>

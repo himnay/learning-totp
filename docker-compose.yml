@@ -3,15 +3,15 @@ services:
     image: postgres:19
     container_name: learning-totp-postgres
     ports:
-      - "5433:5432"
+      - "5432:5432"
     environment:
-      POSTGRES_DB: totp
-      POSTGRES_USER: totp
-      POSTGRES_PASSWORD: totp
+      POSTGRES_DB: postgres
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
     volumes:
       - postgres-data:/var/lib/postgresql   # PG18+: mount the parent dir (versioned subdir layout)
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U totp -d totp"]
+      test: ["CMD-SHELL", "pg_isready -U admin -d postgres"]
       interval: 10s
       timeout: 5s
       retries: 5

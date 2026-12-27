@@ -240,9 +240,11 @@ inside an HMAC, because the known attacks on it find collisions and an HMAC does
 You need Java 27, Maven and Docker.
 
 ```bash
-docker compose up -d      # Postgres 19 on localhost:5432
+docker compose -f docker-compose.postgres.yml up -d --wait   # localhost:5432
 mvn spring-boot:run       # creates the tables, then listens on port 8096
 ```
+
+The database is a PostgreSQL container that all my projects share (`docker-compose.postgres.yml`, the same file in every repo). If it runs already, the command changes nothing. The tables of this project are in the schema `totp`.
 
 Then enroll an app and check a code:
 
